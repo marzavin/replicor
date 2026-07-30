@@ -1,0 +1,31 @@
+Replicor – Open Source License
+
+Copyright (c) 2025 Artsiom Marzavin
+All rights reserved.
+
+This project is licensed under a dual license model:
+
+1. **GNU Affero General Public License v3 (AGPL-3.0)**
+
+   This software is free to use, modify, and distribute under the terms of the
+   GNU Affero General Public License v3, published by the Free Software Foundation.
+   A copy of this license can be found at:
+   https://www.gnu.org/licenses/agpl-3.0.html
+
+   Under this license, any software or service that uses, modifies, or distributes
+   this code (including network services or SaaS applications) must also make its
+   source code available under the same AGPL terms.
+
+2. **Commercial License**
+
+   Commercial use of this software — including use in proprietary applications,
+   closed-source systems, or any service provided for profit — requires a separate
+   commercial license agreement.
+
+   To obtain a commercial license, please contact:
+   marzavin@gmail.com
+
+   The author reserves all rights to grant or deny such licenses at their discretion.
+
+---
+SPDX-License-Identifier: AGPL-3.0-or-later
