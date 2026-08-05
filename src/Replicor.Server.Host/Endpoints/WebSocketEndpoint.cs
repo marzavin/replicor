@@ -4,11 +4,11 @@ namespace Replicor.Server.Host.Endpoints;
 
 public sealed class WebSocketEndpoint
 {
-    private readonly ISessionManager _sessionManager;
+    private readonly ISessionHandler _sessionHandler;
 
-    public WebSocketEndpoint(ISessionManager sessionManager)
+    public WebSocketEndpoint(ISessionHandler sessionHandler)
     {
-        _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
+        _sessionHandler = sessionHandler ?? throw new ArgumentNullException(nameof(sessionHandler));
     }
 
     public async Task HandleAsync(HttpContext context)
@@ -21,6 +21,6 @@ public sealed class WebSocketEndpoint
 
         using var socket = await context.WebSockets.AcceptWebSocketAsync();
 
-        await _sessionManager.RunAsync(socket, context.RequestAborted);
+        await _sessionHandler.HandleAsync(socket, context.RequestAborted);
     }
 }

@@ -1,5 +1,4 @@
-﻿using Replicor.Server.Core.Serialization;
-using System.Buffers;
+﻿using System.Buffers;
 using System.Net.WebSockets;
 
 namespace Replicor.Server.Core.Connections;
@@ -8,25 +7,11 @@ internal class WebSocketConnection : IClientConnection
 {
     private readonly WebSocket _socket;
 
-    private readonly IMessageSerializer _messageSerializer;
-
     private readonly SemaphoreSlim _sendLock = new(1, 1);
 
-    public WebSocketConnection(WebSocket socket, IMessageSerializer messageSerializer)
+    public WebSocketConnection(WebSocket socket)
     {
         _socket = socket ?? throw new ArgumentNullException(nameof(socket));
-        _messageSerializer = messageSerializer ?? throw new ArgumentNullException(nameof(messageSerializer));
-    }
-
-    #region IClientConnection members
-
-    public async ValueTask CloseAsync(ConnectionCloseReason reason, CancellationToken cancellationToken = default)
-    {
-        if (_socket.State == WebSocketState.Open)
-        {
-            var details = GetCloseReasonDetails(reason);
-            await _socket.CloseAsync(details.Item1, details.Item2, cancellationToken);
-        }
     }
 
     public async ValueTask<ReadOnlyMemory<byte>> ReceiveAsync(CancellationToken cancellationToken)
@@ -35,7 +20,7 @@ internal class WebSocketConnection : IClientConnection
 
         try
         {
-            using var stream = new MemoryStream();
+            using var message = new MemoryStream();
 
             while (true)
             {
@@ -44,22 +29,21 @@ internal class WebSocketConnection : IClientConnection
                 switch (result.MessageType)
                 {
                     case WebSocketMessageType.Close:
-                        return null;
-
+                        {
+                            return null;
+                        }
                     case WebSocketMessageType.Binary:
                     case WebSocketMessageType.Text:
-
-                        stream.Write(buffer, 0, result.Count);
-
-                        if (result.EndOfMessage)
                         {
-                            return stream.ToArray();
+                            message.Write(buffer, 0, result.Count);
+                            if (result.EndOfMessage)
+                            {
+                                return message.ToArray();
+                            }
+
+                            break;
                         }
-
-                        break;
-
-                    default:
-                        throw new InvalidOperationException($"Unsupported message type: {result.MessageType}");
+                    default: throw new InvalidOperationException("Message Type is not supported.");
                 }
             }
         }
@@ -75,7 +59,7 @@ internal class WebSocketConnection : IClientConnection
 
         try
         {
-            await _socket.SendAsync(data, WebSocketMessageType.Binary, endOfMessage: true, cancellationToken);
+            await _socket.SendAsync(data, WebSocketMessageType.Binary, true, cancellationToken);
         }
         finally
         {
@@ -83,30 +67,20 @@ internal class WebSocketConnection : IClientConnection
         }
     }
 
-    #endregion
-
-    #region IAsyncDisposable members
-
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
-        _socket.Dispose();
+        if (_socket.State is WebSocketState.Open or WebSocketState.CloseReceived)
+        {
+            try
+            {
+                await _socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing", CancellationToken.None);
+            }
+            catch
+            { }
+        }
 
         _sendLock.Dispose();
 
-        return ValueTask.CompletedTask;
-    }
-
-    #endregion
-
-    private Tuple<WebSocketCloseStatus, string> GetCloseReasonDetails(ConnectionCloseReason reason)
-    {
-        var description = $"Connection close reason: '{reason}'.";
-
-        return reason switch
-        {
-            ConnectionCloseReason.AuthenticationFailed => new Tuple<WebSocketCloseStatus, string>(WebSocketCloseStatus.Empty, description),
-            ConnectionCloseReason.InternalError => new Tuple<WebSocketCloseStatus, string>(WebSocketCloseStatus.InternalServerError, description),
-            _ => new Tuple<WebSocketCloseStatus, string>(WebSocketCloseStatus.NormalClosure, description),
-        };
+        _socket.Dispose();
     }
 }

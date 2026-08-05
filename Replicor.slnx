@@ -1,4 +1,5 @@
 <Solution>
+    <Project Path="src/Replicor.Protocol/Replicor.Protocol.csproj" Id="9d25e358-fa69-4496-82d7-a98eb54d8d3a" />
     <Project Path="src/Replicor.Server.Core/Replicor.Server.Core.csproj" Id="c9ac79ac-ee1a-43aa-ac23-b97299898cc3" />
     <Project Path="src/Replicor.Server.Host/Replicor.Server.Host.csproj" Id="a27e9dae-a63a-4869-848f-684d50bb001a" />
 </Solution>

@@ -4,5 +4,5 @@ namespace Replicor.Server.Core.Connections;
 
 public interface IConnectionFactory
 {
-    Task<IClientConnection> CreateAsync(WebSocket socket, CancellationToken cancellationToken = default);
+    Task<IClientConnection> CreateAsync(WebSocket socket);
 }
