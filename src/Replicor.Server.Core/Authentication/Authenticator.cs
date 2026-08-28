@@ -11,16 +11,12 @@ public class Authenticator : IAuthenticator
 
     private readonly IMessageWriter _messageWriter;
 
-    private readonly ISignatureValidator _signatureValidator;
-
     public Authenticator(
         IMessageReader messageReader, 
-        IMessageWriter messageWriter,
-        ISignatureValidator signatureValidator)
+        IMessageWriter messageWriter)
     {
         _messageReader = messageReader ?? throw new ArgumentNullException(nameof(messageReader));
         _messageWriter = messageWriter ?? throw new ArgumentNullException(nameof(messageWriter));
-        _signatureValidator = signatureValidator ?? throw new ArgumentNullException(nameof(signatureValidator));
     }
 
     public async Task<Device> AuthenticateAsync(IClientConnection connection, CancellationToken cancellationToken)
@@ -31,14 +27,14 @@ public class Authenticator : IAuthenticator
             return null;
         }
 
-        if (receivedMessage.Type != MessageType.Connect || receivedMessage.Payload is not ConnectPayload connectPayload)
+        if (receivedMessage.Type != MessageType.Init || receivedMessage.Payload is not InitPayload initPayload)
         {
             await _messageWriter.WriteAsync(connection, new ErrorPayload(), cancellationToken);
 
             return null;
         }
 
-        await _messageWriter.WriteAsync(connection, new ConnectAckPayload(), cancellationToken);
+        await _messageWriter.WriteAsync(connection, new InitAckPayload(), cancellationToken);
 
         return new Device { Id = Guid.NewGuid().ToString() };
     }

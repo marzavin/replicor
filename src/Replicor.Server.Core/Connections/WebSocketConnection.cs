@@ -3,7 +3,7 @@ using System.Net.WebSockets;
 
 namespace Replicor.Server.Core.Connections;
 
-internal class WebSocketConnection : IClientConnection
+public class WebSocketConnection : IClientConnection
 {
     private readonly WebSocket _socket;
 

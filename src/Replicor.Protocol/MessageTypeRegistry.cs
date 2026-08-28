@@ -10,8 +10,8 @@ public class MessageTypeRegistry : IMessageTypeRegistry
 
     public MessageTypeRegistry()
     {
-        Register<ConnectPayload>(MessageType.Connect);
-        Register<ConnectAckPayload>(MessageType.ConnectAck);
+        Register<InitPayload>(MessageType.Init);
+        Register<InitAckPayload>(MessageType.InitAck);
         Register<PingPayload>(MessageType.Ping);
         Register<PongPayload>(MessageType.Pong);
         Register<ErrorPayload>(MessageType.Error);

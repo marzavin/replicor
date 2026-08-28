@@ -7,6 +7,8 @@ public interface IPayloadSerializer
     byte[] Serialize<TPayload>(TPayload payload)
         where TPayload: IMessagePayload;
 
+    byte[] Serialize(Type type, object payload);
+
     TPayload Deserialize<TPayload>(ReadOnlyMemory<byte> payload)
         where TPayload : IMessagePayload;
 

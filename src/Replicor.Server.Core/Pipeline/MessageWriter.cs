@@ -25,12 +25,13 @@ public class MessageWriter : IMessageWriter
 
     public async Task WriteAsync(IClientConnection connection, IMessagePayload payload, CancellationToken cancellationToken)
     {
-        var type = _messageTypeRegistry.GetByPayload(payload.GetType());
+        var type = payload.GetType();
+        var messageType = _messageTypeRegistry.GetByPayload(type);
 
         var message = new Message
         {
-            Metadata = new MessageMetadata(type),
-            Payload = _payloadSerializer.Serialize(payload)
+            Metadata = new MessageMetadata(messageType),
+            Payload = _payloadSerializer.Serialize(type, payload)
         };
 
         var messageBytes = _messageSerializer.Serialize(message);

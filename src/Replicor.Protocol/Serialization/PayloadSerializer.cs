@@ -17,6 +17,11 @@ public class PayloadSerializer : IPayloadSerializer
         return MessagePackSerializer.Deserialize(type, payload, _options);
     }
 
+    public byte[] Serialize(Type type, object payload)
+    {
+        return MessagePackSerializer.Serialize(type, payload, _options);
+    }
+
     public TPayload Deserialize<TPayload>(ReadOnlyMemory<byte> bytes) 
         where TPayload : IMessagePayload
     {
